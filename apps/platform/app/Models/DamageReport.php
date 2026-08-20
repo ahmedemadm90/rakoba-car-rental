@@ -20,7 +20,7 @@ final class DamageReport extends Model
     protected function casts(): array
     {
         return [
-            'photos' => 'array',
+            'media' => 'array',
         ];
     }
 
@@ -36,6 +36,6 @@ final class DamageReport extends Model
 
     public function reporter(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'reporter_id');
+        return $this->belongsTo(User::class, 'reported_by_user_id');
     }
 }

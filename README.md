@@ -1,6 +1,10 @@
-# VoyagerRent
+# ركوبة | Rakoba
 
-**VoyagerRent** is a production-oriented, enterprise-grade, multi-tenant car-rental marketplace. It is implemented as a single GitHub monorepo containing the Laravel 12 platform, customer and employee Flutter applications, infrastructure definitions, automated quality gates, and operational documentation.
+**ركوبة** منصة فعلية متعددة المكاتب لتأجير السيارات. يحتوي المستودع على منصة Laravel 12 وتطبيقي Flutter للعملاء والموظفين والبنية التشغيلية والاختبارات.
+
+أصبح تسجيل الحساب يدعم مسارين: مستأجر، أو صاحب مكتب. تسجيل صاحب المكتب ينشئ شركة وفرعًا رئيسيًا واشتراكًا تجريبيًا ودور `company-owner`. لكل طلب تشغيلي سياق شركة إلزامي؛ لذلك تُعزل السيارات والحجوزات والمستأجرون والفواتير والمصروفات على مستوى الاستعلام والتحقق من المعرّفات، وليس في الواجهة فقط.
+
+لوحة المكتب متاحة تحت `/company/{company-slug}` وتشمل ملخص التشغيل، إدارة الأسطول، جدول الحجوزات وحالات التسليم والاستلام، قائمة مستأجري المكتب، والإيرادات والمصروفات.
 
 The platform supports two operating models at the same time. Customers can discover, compare, reserve, pay for, modify, and review rentals across participating companies. Each rental company operates an isolated tenant workspace for branches, fleet, staff, pricing, contracts, maintenance, finance, customer operations, and performance reporting. Platform administrators govern tenant subscriptions, commission, content, campaigns, support, audit, and operational health.
 
