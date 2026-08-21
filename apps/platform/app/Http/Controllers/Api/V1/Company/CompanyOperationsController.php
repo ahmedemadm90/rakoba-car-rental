@@ -4,20 +4,24 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Company;
 
+use App\Domain\Tenancy\TenantContext;
 use App\Http\Controllers\Controller;
 use App\Models\DamageReport;
 use App\Models\Expense;
 use App\Models\Invoice;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 final class CompanyOperationsController extends Controller
 {
+    public function __construct(private readonly TenantContext $tenantContext) {}
+
     public function storeDamageReport(Request $request): JsonResponse
     {
         $data = $request->validate([
-            'vehicle_id' => ['required', 'exists:vehicles,id'],
-            'reservation_id' => ['nullable', 'exists:reservations,id'],
+            'vehicle_id' => ['required', Rule::exists('vehicles', 'id')->where('company_id', $this->tenantContext->companyId())],
+            'reservation_id' => ['nullable', Rule::exists('reservations', 'id')->where('company_id', $this->tenantContext->companyId())],
             'severity' => ['required', 'in:minor,moderate,severe'],
             'description' => ['required', 'string'],
             'estimated_cost_minor' => ['required', 'integer', 'min:0'],
@@ -25,15 +29,16 @@ final class CompanyOperationsController extends Controller
         ]);
 
         $report = DamageReport::query()->create([
-            'company_id' => $request->attributes->get('tenant_company_id') ?? 1,
+            'company_id' => $this->tenantContext->companyId(),
             'vehicle_id' => $data['vehicle_id'],
             'reservation_id' => $data['reservation_id'] ?? null,
-            'reporter_id' => $request->user()->getKey(),
+            'reported_by_user_id' => $request->user()->getKey(),
             'severity' => $data['severity'],
             'description' => $data['description'],
             'estimated_cost_minor' => $data['estimated_cost_minor'],
+            'currency' => $this->tenantContext->company()->currency,
             'status' => 'reported',
-            'photos' => $data['photos'] ?? [],
+            'media' => $data['photos'] ?? [],
         ]);
 
         return response()->json([
@@ -46,24 +51,25 @@ final class CompanyOperationsController extends Controller
     public function storeExpense(Request $request): JsonResponse
     {
         $data = $request->validate([
-            'branch_id' => ['required', 'exists:branches,id'],
-            'vehicle_id' => ['nullable', 'exists:vehicles,id'],
+            'branch_id' => ['required', Rule::exists('branches', 'id')->where('company_id', $this->tenantContext->companyId())],
+            'vehicle_id' => ['nullable', Rule::exists('vehicles', 'id')->where('company_id', $this->tenantContext->companyId())],
             'category' => ['required', 'string', 'max:64'],
             'amount_minor' => ['required', 'integer', 'min:1'],
             'currency' => ['required', 'string', 'size:3'],
             'description' => ['nullable', 'string'],
-            'incurred_at' => ['required', 'date'],
+            'incurred_on' => ['required', 'date'],
         ]);
 
         $expense = Expense::query()->create([
-            'company_id' => $request->attributes->get('tenant_company_id') ?? 1,
+            'company_id' => $this->tenantContext->companyId(),
             'branch_id' => $data['branch_id'],
             'vehicle_id' => $data['vehicle_id'] ?? null,
             'category' => $data['category'],
             'amount_minor' => $data['amount_minor'],
             'currency' => strtoupper($data['currency']),
             'description' => $data['description'] ?? null,
-            'incurred_at' => $data['incurred_at'],
+            'recorded_by_user_id' => $request->user()->getKey(),
+            'incurred_on' => $data['incurred_on'],
         ]);
 
         return response()->json([
@@ -75,8 +81,7 @@ final class CompanyOperationsController extends Controller
 
     public function listInvoices(Request $request): JsonResponse
     {
-        $companyId = $request->attributes->get('tenant_company_id') ?? 1;
-        $invoices = Invoice::query()->where('company_id', $companyId)->latest()->paginate(20);
+        $invoices = Invoice::query()->latest()->paginate(20);
 
         return response()->json([
             'status' => 'success',

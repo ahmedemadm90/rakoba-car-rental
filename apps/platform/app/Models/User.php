@@ -75,6 +75,11 @@ final class User extends Authenticatable implements JWTSubject
         return $this->hasMany(UserDevice::class);
     }
 
+    public function customerReservations(): HasMany
+    {
+        return $this->hasMany(Reservation::class, 'customer_id');
+    }
+
     public function belongsToActiveCompany(Company|int $company): bool
     {
         $companyId = $company instanceof Company ? $company->getKey() : $company;

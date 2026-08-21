@@ -62,6 +62,11 @@ final class Company extends Model
         return $this->status === self::STATUS_ACTIVE;
     }
 
+    public function getRouteKeyName(): string
+    {
+        return 'slug';
+    }
+
     public function users(): BelongsToMany
     {
         return $this->belongsToMany(User::class)

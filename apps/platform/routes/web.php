@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\Web\WebAuthController;
+use App\Http\Controllers\Web\CompanyDashboardController;
+use App\Http\Controllers\Web\CompanyMaintenanceController;
 use App\Models\Reservation;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -37,4 +39,18 @@ Route::middleware('auth')->group(function (): void {
         return view('dashboard.customer', compact('reservations'));
     })->name('dashboard');
     Route::post('logout', [WebAuthController::class, 'logout'])->name('logout');
+
+    Route::middleware('tenant')->prefix('company/{company:slug}')->name('company.')->group(function (): void {
+        Route::get('/', [CompanyDashboardController::class, 'index'])->name('dashboard');
+        Route::get('vehicles', [CompanyDashboardController::class, 'vehicles'])->name('vehicles');
+        Route::post('vehicles', [CompanyDashboardController::class, 'storeVehicle'])->name('vehicles.store');
+        Route::get('maintenance', [CompanyMaintenanceController::class, 'index'])->name('maintenance');
+        Route::post('maintenance', [CompanyMaintenanceController::class, 'store'])->name('maintenance.store');
+        Route::post('maintenance/{schedule}/complete', [CompanyMaintenanceController::class, 'complete'])->name('maintenance.complete');
+        Route::get('reservations', [CompanyDashboardController::class, 'reservations'])->name('reservations');
+        Route::patch('reservations/{reservation}/status', [CompanyDashboardController::class, 'updateReservationStatus'])->name('reservations.status');
+        Route::get('customers', [CompanyDashboardController::class, 'customers'])->name('customers');
+        Route::get('finance', [CompanyDashboardController::class, 'finance'])->name('finance');
+        Route::post('expenses', [CompanyDashboardController::class, 'storeExpense'])->name('expenses.store');
+    });
 });

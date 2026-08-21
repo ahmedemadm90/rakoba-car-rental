@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ $title ?? config('app.name', 'VoyagerRent') }}</title>
+    <title>{{ $title ?? config('app.name', 'Rakoba') }}</title>
     <meta name="description" content="{{ $description ?? __('ui.meta_description') }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @livewireStyles
@@ -15,8 +15,8 @@
         <header class="sticky top-0 z-40 border-b border-slate-200/80 bg-white/90 backdrop-blur dark:border-slate-800 dark:bg-slate-950/90">
             <nav class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8" aria-label="{{ __('ui.primary_navigation') }}">
                 <a href="{{ route('home') }}" class="flex items-center gap-3 font-semibold tracking-tight text-slate-950 dark:text-white">
-                    <span class="grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 text-lg font-black text-white shadow-lg shadow-blue-500/25">V</span>
-                    <span>VoyagerRent</span>
+                    <span class="grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-amber-400 to-orange-600 text-lg font-black text-white shadow-lg shadow-orange-500/25">ر</span>
+                    <span>ركوبة</span>
                 </a>
                 <div class="hidden items-center gap-6 text-sm font-medium md:flex">
                     <a class="transition hover:text-cyan-600 dark:hover:text-cyan-400" href="{{ route('home') }}#search">{{ __('ui.search_cars') }}</a>
@@ -46,7 +46,7 @@
         <main id="content">{{ $slot }}</main>
         <footer class="border-t border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-950">
             <div class="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-8 text-sm text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8 dark:text-slate-400">
-                <p>© {{ now()->year }} VoyagerRent. {{ __('ui.footer_rights') }}</p>
+                <p>© {{ now()->year }} ركوبة. {{ __('ui.footer_rights') }}</p>
                 <div class="flex gap-4"><a href="#" class="hover:text-cyan-600">{{ __('ui.privacy') }}</a><a href="#" class="hover:text-cyan-600">{{ __('ui.terms') }}</a><a href="#" class="hover:text-cyan-600">{{ __('ui.support') }}</a></div>
             </div>
         </footer>

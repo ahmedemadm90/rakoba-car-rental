@@ -47,4 +47,9 @@ final class Vehicle extends Model
     {
         return $this->hasMany(MaintenanceRecord::class);
     }
+
+    public function maintenanceSchedules(): HasMany
+    {
+        return $this->hasMany(MaintenanceSchedule::class);
+    }
 }

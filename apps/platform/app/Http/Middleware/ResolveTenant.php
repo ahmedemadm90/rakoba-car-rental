@@ -14,9 +14,9 @@ final class ResolveTenant
 {
     public function handle(Request $request, Closure $next, bool $required = true): Response
     {
+        $routeCompany = $request->route('company');
         $companyIdentifier = $request->header('X-Company-Id')
-            ?? $request->route('company')?->getKey()
-            ?? $request->route('company');
+            ?? ($routeCompany instanceof Company ? $routeCompany->getKey() : $routeCompany);
 
         if ($companyIdentifier === null) {
             abort_unless(! $required, 422, 'A company scope is required.');

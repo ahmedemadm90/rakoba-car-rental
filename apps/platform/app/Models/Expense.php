@@ -20,7 +20,7 @@ final class Expense extends Model
     protected function casts(): array
     {
         return [
-            'incurred_at' => 'immutable_date',
+            'incurred_on' => 'immutable_date',
         ];
     }
 
@@ -32,5 +32,10 @@ final class Expense extends Model
     public function vehicle(): BelongsTo
     {
         return $this->belongsTo(Vehicle::class);
+    }
+
+    public function recordedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'recorded_by_user_id');
     }
 }
