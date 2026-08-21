@@ -4,7 +4,7 @@
         <aside class="h-fit rounded-2xl bg-slate-950 p-4 text-white shadow-xl">
             <div class="border-b border-white/10 px-3 pb-4"><p class="text-xs text-orange-300">لوحة مكتب التأجير</p><h2 class="mt-1 font-black">{{ $company->display_name }}</h2></div>
             <nav class="mt-4 grid gap-1 text-sm font-semibold">
-                @foreach ([['company.dashboard','نظرة عامة'],['company.vehicles','السيارات'],['company.reservations','الحجوزات'],['company.customers','المستأجرون'],['company.finance','المالية']] as [$routeName, $label])
+                @foreach ([['company.dashboard','نظرة عامة'],['company.vehicles','السيارات'],['company.maintenance','الصيانة والتذكيرات'],['company.reservations','الحجوزات'],['company.customers','المستأجرون'],['company.finance','المالية']] as [$routeName, $label])
                     <a href="{{ route($routeName, $company) }}" class="rounded-xl px-3 py-3 {{ request()->routeIs($routeName) ? 'bg-orange-500 text-slate-950' : 'text-slate-300 hover:bg-white/10' }}">{{ $label }}</a>
                 @endforeach
             </nav>

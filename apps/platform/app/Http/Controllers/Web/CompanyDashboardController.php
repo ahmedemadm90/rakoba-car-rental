@@ -11,6 +11,7 @@ use App\Models\Branch;
 use App\Models\Company;
 use App\Models\Expense;
 use App\Models\Invoice;
+use App\Models\MaintenanceSchedule;
 use App\Models\Reservation;
 use App\Models\User;
 use App\Models\Vehicle;
@@ -41,6 +42,9 @@ final class CompanyDashboardController extends Controller
             'monthlyRevenue' => $monthlyRevenue,
             'monthlyExpenses' => $monthlyExpenses,
             'latestReservations' => Reservation::query()->with(['customer', 'vehicleGroup'])->latest()->limit(8)->get(),
+            'maintenanceDueCount' => MaintenanceSchedule::query()->active()->with('vehicle')->get()
+                ->filter(fn (MaintenanceSchedule $schedule) => in_array($schedule->dueStatus(), ['due', 'overdue'], true))
+                ->count(),
         ]);
     }
 

@@ -7,6 +7,7 @@ namespace Tests\Feature;
 use App\Models\Branch;
 use App\Models\Company;
 use App\Models\User;
+use App\Models\Vehicle;
 use App\Models\VehicleGroup;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -55,6 +56,27 @@ final class CompanyTenantIsolationTest extends TestCase
         $this->assertDatabaseMissing('vehicles', ['registration_number' => 'ABC-123']);
     }
 
+    public function test_company_cannot_create_a_maintenance_schedule_for_another_tenants_vehicle(): void
+    {
+        [$owner, $company] = $this->tenant('first-office');
+        [, $otherCompany] = $this->tenant('second-office');
+        $foreignVehicle = $this->vehicle($otherCompany, 'XYZ-987');
+
+        $this->actingAs($owner)
+            ->post(route('company.maintenance.store', $company), [
+                'vehicle_id' => $foreignVehicle->getKey(),
+                'type' => 'oil',
+                'title' => 'Oil change',
+                'interval_km' => 5000,
+                'next_due_odometer_km' => 15000,
+                'warning_days' => 7,
+                'warning_km' => 500,
+            ])
+            ->assertSessionHasErrors('vehicle_id');
+
+        $this->assertDatabaseMissing('maintenance_schedules', ['vehicle_id' => $foreignVehicle->getKey()]);
+    }
+
     /** @return array{User, Company} */
     private function tenant(string $slug): array
     {
@@ -85,6 +107,27 @@ final class CompanyTenantIsolationTest extends TestCase
             'city' => 'Cairo',
             'country_code' => 'EG',
             'timezone' => 'Africa/Cairo',
+        ]);
+    }
+
+    private function vehicle(Company $company, string $registrationNumber): Vehicle
+    {
+        $group = VehicleGroup::query()->create([
+            'company_id' => $company->getKey(),
+            'name' => 'Sedan',
+            'code' => 'SEDAN-'.$company->getKey(),
+            'category' => 'sedan',
+            'transmission' => 'automatic',
+            'fuel_type' => 'petrol',
+        ]);
+
+        return Vehicle::query()->create([
+            'company_id' => $company->getKey(),
+            'vehicle_group_id' => $group->getKey(),
+            'branch_id' => $company->branches()->firstOrFail()->getKey(),
+            'registration_number' => $registrationNumber,
+            'odometer_km' => 10000,
+            'status' => 'available',
         ]);
     }
 }

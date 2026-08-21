@@ -9,3 +9,9 @@ Schedule::command('reservations:expire-holds')
     ->withoutOverlapping(10)
     ->onOneServer()
     ->runInBackground();
+
+Schedule::command('maintenance:generate-reminders')
+    ->dailyAt('08:00')
+    ->withoutOverlapping(30)
+    ->onOneServer()
+    ->runInBackground();
